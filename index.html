@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exeter Simulator: one university term in a browser game</title>
+  <meta name="description" content="A student-life simulation set over one university term in Exeter. Balance energy, wellbeing, money, grades, friends and fitness.">
+  <meta name="theme-color" content="#2f5d73">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b5523b'/%3E%3Cpath d='M14 46 Q32 10 50 46' stroke='%23fff6e5' stroke-width='6' fill='none'/%3E%3Ccircle cx='32' cy='24' r='5' fill='%23f2c14e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#actions-panel">Skip to activities</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14"/>
+        <path d="M14 46 Q32 10 50 46"/>
+        <circle cx="32" cy="24" r="5"/>
+      </svg>
+      <div>
+        <h1>Exeter Simulator</h1>
+        <p class="tagline">One term. Six stats. Infinite cups of tea.</p>
+      </div>
+    </div>
+    <div class="clock" id="clock" aria-live="polite"></div>
+    <nav class="toolbar" aria-label="Game">
+      <button type="button" id="btn-new" class="btn ghost">New term</button>
+      <button type="button" id="btn-save" class="btn ghost">Save</button>
+      <button type="button" id="btn-load" class="btn ghost">Load</button>
+      <button type="button" id="btn-help" class="btn ghost" aria-keyshortcuts="?">How to play</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="panel stats-panel" aria-labelledby="stats-heading">
+      <h2 id="stats-heading">You</h2>
+      <ul class="stats" id="stats"></ul>
+      <div class="coursework" id="coursework"></div>
+      <h3>Term goals</h3>
+      <ul class="goals" id="goals"></ul>
+    </section>
+
+    <section class="map-panel" aria-labelledby="map-heading">
+      <h2 id="map-heading" class="sr-only">Where will you go?</h2>
+      <div class="event-banner" id="event-banner" aria-live="polite"></div>
+      <div class="map-wrap" id="map"></div>
+      <div class="chips" id="location-chips" role="group" aria-label="Places"></div>
+      <details class="panel diary" open>
+        <summary><h3>Diary</h3></summary>
+        <ol class="log" id="log"></ol>
+      </details>
+    </section>
+
+    <section class="panel actions-panel" id="actions-panel" tabindex="-1" aria-labelledby="loc-title">
+      <h2 id="loc-title">Campus</h2>
+      <p class="loc-blurb" id="loc-blurb"></p>
+      <div class="activities" id="activities"></div>
+      <aside class="tip" id="tip" aria-live="polite" hidden></aside>
+      <details class="trophies">
+        <summary><h3>Achievements <span id="ach-count"></span></h3></summary>
+        <ul class="achievements" id="achievements"></ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="seed-info"></span>
+    <span>Made by Olivia Bevan · <a href="tests.html">Engine tests</a> · <a href="https://github.com/ob426/exeter-simulator">Source</a></span>
+  </footer>
+
+  <!-- Start / new term -->
+  <dialog id="start-dialog" aria-labelledby="start-title">
+    <form id="start-form" class="dialog-body">
+      <div class="dialog-hero" aria-hidden="true">
+        <svg viewBox="0 0 320 90">
+          <path d="M0 70 Q80 30 160 60 T320 50 L320 90 L0 90 Z" class="hero-hill"/>
+          <path d="M0 80 Q100 60 200 82 T320 76 L320 90 L0 90 Z" class="hero-river"/>
+          <g class="hero-cathedral" transform="translate(160 46)">
+            <path d="M-26 -10 L0 -22 L26 -10 Z" class="hero-roof"/><rect x="-26" y="-10" width="52" height="18"/><rect x="-32" y="-30" width="11" height="38"/><rect x="21" y="-30" width="11" height="38"/>
+          </g>
+          <circle cx="270" cy="22" r="12" class="hero-sun"/>
+        </svg>
+      </div>
+      <h2 id="start-title">Welcome to Exeter</h2>
+      <p>It is the start of term. You have a student house, a bank balance, a coursework deadline and a city to explore. Each day you choose a <strong>daytime</strong> and an <strong>evening</strong> activity. Look after yourself as well as your grades.</p>
+
+      <fieldset>
+        <legend>Term length</legend>
+        <label class="radio"><input type="radio" name="weeks" value="4" checked> Full term (4 weeks, about 10 minutes)</label>
+        <label class="radio"><input type="radio" name="weeks" value="2"> Quick term (2 weeks, about 5 minutes)</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Seed</legend>
+        <label class="radio"><input type="radio" name="seedmode" value="random" checked> Random term</label>
+        <label class="radio"><input type="radio" name="seedmode" value="daily"> <span>Daily seed <span class="muted" id="daily-label"></span></span></label>
+        <label class="radio"><input type="radio" name="seedmode" value="custom"> Custom seed</label>
+        <label class="field" for="seed-input">Custom seed text
+          <input type="text" id="seed-input" name="seed" maxlength="40" placeholder="e.g. swim-squad" autocomplete="off">
+        </label>
+        <p class="hint">Everyone who plays the same seed gets the same weather, events and luck.</p>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="btn-continue" hidden>Continue autosave</button>
+        <button type="submit" class="btn primary" id="btn-start">Start term</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Help -->
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-body">
+      <h2 id="help-title">How to play</h2>
+      <ul class="help-list">
+        <li><strong>Pick a place</strong> on the map (or press <kbd>1</kbd> to <kbd>8</kbd>), then choose an activity. Each day has a daytime and an evening slot.</li>
+        <li><strong>Watch your six stats.</strong> Energy comes back overnight, more after an early night and much less after an all-nighter or a night out.</li>
+        <li><strong>Rent (£100) is due every Sunday</strong>, plus a few pounds a day for food. A big food shop cuts living costs for five days.</li>
+        <li><strong>Coursework is due two days before the end of term.</strong> Study sessions add progress; the mark also reflects your grades and wellbeing.</li>
+        <li><strong>Cramming has diminishing returns.</strong> Each extra study session in a day is worth less, and studying while exhausted or short on sleep is less effective.</li>
+        <li><strong>Wellbeing</strong> rises with exercise, time outdoors and time with friends, and drops if you go days without them.</li>
+        <li>Random events (rain, train strikes, birthdays) change what is worth doing that day.</li>
+      </ul>
+      <h3>Keyboard</h3>
+      <ul class="help-list">
+        <li><kbd>Tab</kbd> moves between controls; <kbd>Enter</kbd> or <kbd>Space</kbd> chooses.</li>
+        <li><kbd>1</kbd>–<kbd>8</kbd> select a place and jump to its activities.</li>
+        <li><kbd>?</kbd> opens this help; <kbd>Esc</kbd> closes dialogs.</li>
+      </ul>
+      <p class="hint">Progress autosaves after every action. Use Save and Load for a separate manual save slot.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn primary" data-close>Got it</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- End-of-term report -->
+  <dialog id="report-dialog" aria-labelledby="report-title" class="report">
+    <div class="dialog-body" id="report-body"></div>
+  </dialog>
+
+  <div class="toast-stack" id="toasts" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exeter Simulator: engine tests</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 1.5rem; background: #f4ede0; color: #1e2a30; line-height: 1.45; }
+    main { max-width: 860px; margin: 0 auto; }
+    h1 { margin: 0 0 .25rem; }
+    .summary { font-size: 1.15rem; font-weight: 700; padding: .8rem 1rem; border-radius: 12px; margin: 1rem 0; }
+    .summary.pass { background: #dcebd6; color: #1d5a31; }
+    .summary.fail { background: #f6d5cf; color: #7a1f16; }
+    ol { padding: 0; list-style: none; display: grid; gap: .35rem; }
+    li { background: #fffaf1; border: 1px solid #ddd0bb; border-left: 6px solid; border-radius: 8px; padding: .45rem .7rem; }
+    li.pass { border-left-color: #22693a; }
+    li.fail { border-left-color: #a3261b; }
+    .status { font-weight: 800; margin-right: .4rem; }
+    .pass .status { color: #22693a; }
+    .fail .status { color: #a3261b; }
+    pre { margin: .35rem 0 0; white-space: pre-wrap; font-size: .85rem; color: #7a1f16; }
+    .group { margin-top: 1.4rem; font-size: 1.05rem; }
+    a { color: #2f5d73; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Engine tests</h1>
+    <p>Runs the pure game engine (<code>js/engine.js</code>) in your browser. No build step and no test framework: just assertions. <a href="index.html">Back to the game</a>.</p>
+    <div id="summary" class="summary" role="status" aria-live="polite">Running…</div>
+    <div id="results"></div>
+  </main>
+  <script type="module" src="js/tests.js"></script>
+</body>
+</html>
